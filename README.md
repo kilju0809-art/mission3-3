@@ -43,6 +43,7 @@ unset AI_API_KEY
 
 ```bash
 python main.py commit --convention team
+python main.py all --compare
 python main.py pr --reason "설치 단계 누락 방지" --temperature 0.2 --max-tokens 2048
 python main.py all -model gemini-3.5-flash-lite -safe-mode
 python ../mission3-3/main.py all --max-files 3 --max-lines 100
@@ -55,6 +56,7 @@ python ../mission3-3/main.py all --max-files 3 --max-lines 100
 | --max-tokens | 2048 | 출력 토큰 상한. 너무 작으면 JSON이 잘리고 너무 크면 긴 출력에 비용이 늘 수 있습니다. |
 | --reason / --requirements | 빈 문자열 | 변경 배경과 검토 기준을 제공해 추측을 줄입니다. |
 | --convention | plain | team은 제목 접두사를 적용합니다. |
+| --compare | 꺼짐 | 같은 입력으로 team과 plain 두 초안을 한 요청에 생성합니다. 출력 토큰 한도는 두 초안이 공유합니다. |
 | --dry-run | 꺼짐 | 최종 프롬프트만 로컬 출력하며 키 없이도 사용합니다. |
 
 ## 출력 예시

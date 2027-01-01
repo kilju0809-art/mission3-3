@@ -23,6 +23,7 @@ def options():
     parser.add_argument("--requirements", default="")
     parser.add_argument("--convention", choices=["plain", "team"], default="plain")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--compare", action="store_true", help="한 번에 기본형과 팀형 생성")
     args = parser.parse_args()
     if not re.fullmatch(r"[\w.-]+", args.model, re.ASCII):
         parser.error("모델 이름을 확인하세요.")
@@ -60,6 +61,11 @@ def prompt(args, changes, key):
     text = instruction + "\n입력 데이터\n" + json.dumps(data, ensure_ascii=False)
     if len(text) > 50000:
         raise ValueError("입력이 5만 자를 넘습니다. --max-lines 값을 낮추세요.")
+    if args.compare:
+        text = ("동일한 변경으로 두 초안을 작성한다. 최상위 JSON 키 plain과 team에 각각 "
+                "아래 형식의 객체를 담는다. 제목 접두사 규칙은 plain은 접두사 없이, "
+                "team은 feat: 또는 fix: 또는 docs: 또는 refactor: 또는 chore: 로 시작한다.\n"
+                + text.replace(style, "각 양식의 제목 규칙 준수", 1))
     return text, fields
 
 
@@ -75,6 +81,13 @@ def generate(args, text, key):
                      {"Content-Type": "application/json", "x-goog-api-key": key})
         response = conn.getresponse()
         if response.status != 200:
+            raw = response.read()
+            if b"API_KEY_INVALID" in raw or b"API key not valid" in raw:
+                raise ValueError("Gemini가 키를 유효하지 않다고 응답했습니다.")
+            if b"API_KEY_EXPIRED" in raw:
+                raise ValueError("Gemini 키가 만료됐습니다.")
+            if b"INVALID_ARGUMENT" in raw:
+                raise ValueError("Gemini INVALID_ARGUMENT: 모델과 생성 옵션을 확인하세요.")
             reason = {400: "키 또는 요청 옵션 확인", 401: "인증 실패", 403: "접근 권한 부족",
                       404: "모델 이름 확인", 429: "요청 한도 초과"}
             raise ValueError(f"HTTP {response.status} " + reason.get(response.status, "API 서비스 오류"))
@@ -131,7 +144,15 @@ def main():
             raise ValueError("AI_API_KEY 환경변수가 설정되지 않았습니다. README를 확인하세요.")
         print("[INFO] AI API 요청 중...")
         calls = 1
-        render(generate(args, text, key), fields, args.convention)
+        data = generate(args, text, key)
+        if args.compare:
+            if not isinstance(data, dict):
+                raise ValueError("비교 응답 형식 오류")
+            for style in ("team", "plain"):
+                print(f"=== {style} ===")
+                render(data.get(style), fields, style)
+        else:
+            render(data, fields, args.convention)
         return 0
     except (OSError, http.client.HTTPException, subprocess.TimeoutExpired) as exc:
         print(f"[ERROR] Git 실행 또는 네트워크 연결 실패 ({type(exc).__name__})", file=sys.stderr)
