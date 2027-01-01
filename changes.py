@@ -26,7 +26,7 @@ def collect(args):
     status = git("status", "--porcelain=v1", "--no-renames", "-z", "-uall")
     records = [row for row in status.split("\0") if row]
     if not records:
-        print("[INFO] 변경 사항이 없습니다.")
+        print("[INFO] 변경 사항이 없습니다. 파일을 수정하고 저장한 뒤 같은 명령을 다시 실행하세요.")
         return []
     print(f"[INFO] Git status 수집 완료: {len(records)}개 파일")
     changes = []

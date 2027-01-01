@@ -119,6 +119,7 @@ def render(data, fields, convention):
                     line = "chore: " + line
             limit = 72 if field == "commit" else 80
             if len(line) > limit:
+                print(f"[주의] {field} 제목 {len(line)}자를 {limit}자 이내로 줄입니다. 생략된 내용을 확인하세요.", file=sys.stderr)
                 line = line[:limit-1].rstrip() + "…"
         result[field] = line
     print("--- 변경 요약 ---", result["summary"], sep="\n")
