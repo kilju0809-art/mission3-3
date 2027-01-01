@@ -113,8 +113,10 @@ def render(data, fields, convention):
         if not line:
             raise ValueError(f"빈 항목: {field}")
         if field in ("commit", "title"):
-            if convention == "team" and not re.match(r"^(feat|fix|docs|refactor|chore):\s+\S", line):
-                line = "chore: " + line
+            if convention == "team":
+                line = re.sub(r"^(feat|fix|docs|refactor|chore)\([^()]+\):\s*", r"\1: ", line)
+                if not re.match(r"^(feat|fix|docs|refactor|chore):\s+\S", line):
+                    line = "chore: " + line
             limit = 72 if field == "commit" else 80
             if len(line) > limit:
                 line = line[:limit-1].rstrip() + "…"

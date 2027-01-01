@@ -1,5 +1,7 @@
 # mission3-3 · Git 변경 설명 도우미
 
+[실제 적용 PR #1](https://github.com/kilju0809-art/mission3-2/pull/1) · [Gemini 생성 결과, 최종 수정 6건과 안전 모드 비교](BONUS.md)
+
 Python 3.10 이상과 Git으로 실행하는 한국어 CLI입니다. 프로젝트 루트에서 `python main.py all`을 실행하면 변경 요약, 커밋 제목, PR 제목과 본문을 Gemini REST API 요청 한 번으로 작성합니다. 검토한 문구를 복사해 사용하세요. 도구는 커밋, push, PR 등록을 수행하지 않습니다.
 
 ## 설치와 첫 실행
